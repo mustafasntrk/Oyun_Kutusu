@@ -81,9 +81,9 @@ class Room {
     const r = new Room();
     const raw = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
     const bits = new Uint8Array(await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('isim-sehir-v1'), iterations: 150000 }, raw, 384));
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('oyun-kutusu-v1'), iterations: 150000 }, raw, 384));
     r.key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
-    const base = 'isim-sehir/' + [...bits.slice(32)].map(b => b.toString(16).padStart(2, '0')).join('') + '/';
+    const base = 'oyun-kutusu/' + [...bits.slice(32)].map(b => b.toString(16).padStart(2, '0')).join('') + '/';
     r.out = base + role; r.n = 0; r.last = {};
     const inp = base + (role === 'h' ? 'g' : 'h');
     const got = async bytes => {

@@ -1,17 +1,24 @@
-# isiM şehiR
+# Oyun Kutusu
 
-İki kişilik, eşzamanlı ve sesli isim şehir oyunu. Kurulum, hesap ya da sunucu gerekmez; sayfa GitHub Pages'te çalışır.
+İki kişilik, eşzamanlı ve sesli oyunlar. Hesap ya da sunucu gerekmez; GitHub Pages'te çalışır, telefona uygulama gibi kurulabilir.
 
-## Nasıl oynanır
+## Oyunlar
 
-1. Adını yaz, **Oda kur**'a bas, linki gönder.
-2. Karşı taraf linki açıp katılınca oyunu başlat.
-3. İkinize aynı anda aynı harf gelir. Biri "Bitirdim" deyince diğerine 10 saniye kalır.
-4. Puanlar: farklı cevap 10, aynı cevap 5, yalnızca sen bulduysan 20. Tek harf puan almaz. Uydurma cevaba dokunup itiraz edebilirsin.
-5. Konuşmak için ikiniz de alttaki **Sesli konuş**'a basın.
+- **isiM şehiR**: İkinize aynı harf gelir. Farklı cevap 10, aynı cevap 5, yalnızca biriniz bulduysa 20 puan.
+- **Hangi Ülke?**: Haritada boyanan ülkeyi üç şıktan ilk bilen 1 puan alır.
+
+## Yeni oyun ekleme
+
+1. `games/` içinde yeni bir dosya aç ve `Games.anahtar = { ... }` tanımla. Örnek: `games/harita.js`.
+2. `index.html` içine dosyanın `<script>` satırını ekle. Oyun menüde kendiliğinden görünür.
+
+Tanım alanları: `title`, `desc`, `color`, `icon`, `cfg` (varsayılan ayarlar), `setup` (ayar seçenekleri), `rules`,
+`start(S)` ve `tick(S, a, b, now)` (yalnızca hakemde; bitince `S.phase = 'over'`), `pub(S, a, b)` (iki tarafa giden durum, `tot` içermeli),
+`live` ve `fresh(v)` (yeni turda oyuncunun boş durumu), `render(v, o)`, `clock(v, left)`, `table(v, o)`.
 
 ## Teknik
 
-- `game.js` oyun kuralları ve ekranlar, `net.js` bağlantı, `voice.js` sesli konuşma.
-- Oyun mesajları herkese açık MQTT aracılarından (EMQX, HiveMQ) geçer ve oda kodundan türetilen anahtarla (AES-GCM) şifrelenir. Kodu bilen odaya girebilir.
-- Ses WebRTC ile cihazdan cihaza gider. TURN sunucusu olmadığından bazı mobil ağlarda ses bağlanmayabilir; oyun yine çalışır.
+- `app.js` oda, menü ve ortak ekranlar; `net.js` bağlantı; `voice.js` sesli konuşma; `sw.js` uygulama önbelleği.
+- Mesajlar herkese açık MQTT aracılarından (EMQX, HiveMQ) geçer ve oda kodundan türetilen anahtarla (AES-GCM) şifrelenir. Kodu bilen odaya girebilir.
+- Ses WebRTC ile cihazdan cihaza gider. TURN sunucusu olmadığından bazı mobil ağlarda bağlanmayabilir.
+- Harita verisi: Natural Earth (kamu malı), `world-atlas` paketinden sadeleştirildi.

@@ -4,20 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2438a8">
-<meta name="description" content="İki kişilik, eşzamanlı ve sesli isim şehir oyunu">
-<title>isiM şehiR</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232438a8'/><text x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'>iR</text></svg>">
+<meta name="description" content="İki kişilik, eşzamanlı ve sesli oyunlar">
+<title>Oyun Kutusu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-title" content="Oyun Kutusu">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="net" role="status" hidden></div>
+<header id="top" hidden></header>
 <main id="app"></main>
 <div id="voice" role="region" aria-label="Sesli konuşma" hidden></div>
-<script src="net.js?v=4"></script>
-<script src="voice.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="net.js?v=5"></script>
+<script src="voice.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="games/isim.js?v=5"></script>
+<script src="games/harita.js?v=5"></script>
 </body>
 </html>
