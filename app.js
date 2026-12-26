@@ -105,9 +105,9 @@ function push() { // art arda değişiklikleri tek mesajda topla
   if (pushing) return; pushing = true;
   setTimeout(() => {
     pushing = false; if (!room) return;
-    if (role === 'h') return room.send({ pid, v: publicState(), vo: Voice.payload() });
+    if (role === 'h') return room.send({ pid, v: publicState(), vo: Voice.payload(), ca: Cast.payload() });
     const m = { ...me }; if (m.draft && !m.done && !m.sub) m.draft = [];
-    room.send({ pid, m, vo: Voice.payload() });
+    room.send({ pid, m, vo: Voice.payload(), ca: Cast.payload() });
   }, 30);
 }
 const list = (a, f) => Array.isArray(a) ? a.slice(0, 20).filter(f) : [];
@@ -126,8 +126,8 @@ function onMsg(msg) {
     for (const c of list(m.cmds, c => c && c.n > (S.cmd[msg.pid] || 0))) { S.cmd[msg.pid] = c.n; doAct(c.type, c.arg, 'g'); }
     const sig = JSON.stringify(G), diff = sig !== S.gsig; S.gsig = sig;
     hostTick(fresh || diff);
-    Voice.got(msg.vo);
-  } else if (msg.v) { peerAt = Date.now(); if (!pings.length && msg.v.now) clockOff = msg.v.now - Date.now(); setView(msg.v); if (msg.v.gp === pid) Voice.got(msg.vo); }
+    Voice.got(msg.vo); Cast.got(msg.ca);
+  } else if (msg.v) { peerAt = Date.now(); if (!pings.length && msg.v.now) clockOff = msg.v.now - Date.now(); setView(msg.v); if (msg.v.gp === pid) { Voice.got(msg.vo); Cast.got(msg.ca); } }
 }
 
 async function enter(c, r) {
@@ -138,7 +138,7 @@ async function enter(c, r) {
   if (r === 'h') hostTick(true); else render();
 }
 function leave() {
-  Voice.stop(); Voice.peer = null;
+  Voice.stop(); Voice.peer = null; Games.yayin.leave(); Cast.peer = null;
   if (room) room.close();
   room = null; code = null; view = null; S = null; G = null;
   try { sessionStorage.removeItem('kutu'); } catch {}
@@ -167,11 +167,11 @@ function netBar() {
 
 /* ---------- Ekranlar ---------- */
 let shown = null, topShown = null, sure = 0;
-function paint(key, html) { if (shown === key) return false; const same = shown?.split('|')[0] === key.split('|')[0]; if (shown?.startsWith('izle|')) Games.izle.leave(); shown = key; app.innerHTML = html; if (!same) scrollTo(0, 0); return true; }
+function paint(key, html) { if (shown === key) return false; const same = shown?.split('|')[0] === key.split('|')[0]; const was = shown?.split('|')[0]; if (was && Object.hasOwn(Games, was)) Games[was].leave?.(); shown = key; app.innerHTML = html; if (!same) scrollTo(0, 0); return true; }
 const on = (sel, fn) => app.querySelectorAll(sel).forEach(e => e.addEventListener('click', () => fn(e)));
 const scoreBox = v => { const o = other(role); return `<div class="score">
   <div class="me">${esc(v.names[role])}<b>${v.tot[role]}</b></div><div class="you">${esc(v.names[o])}<b>${v.tot[o]}</b></div></div>`; };
-const GROUPS = [['İkinize özel', ['izle', 'tani', 'isim']], ['Dedektiflik', ['dedektif', 'tanik']], ['Bilgi yarışı', ['harita', 'bayrak', 'islem']],
+const GROUPS = [['İkinize özel', ['izle', 'yayin', 'tani', 'isim']], ['Dedektiflik', ['dedektif', 'tanik']], ['Bilgi yarışı', ['harita', 'bayrak', 'islem']],
   ['Tahta oyunları', ['mangala', 'dama', 'reversi', 'dortlu', 'xox', 'sos', 'nokta']], ['Tahmin ve hafıza', ['amiral', 'kelime', 'sayi', 'hafiza', 'tkm']]];
 const cards = () => {
   const rest = Object.keys(Games).filter(k => !GROUPS.some(g => g[1].includes(k)));
