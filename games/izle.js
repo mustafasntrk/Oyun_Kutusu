@@ -42,7 +42,7 @@
         onStateChange: e => state(e.data),
         onAutoplayBlocked: () => { blocked = true; info(); },
         onError: e => {
-          fail = { 2: 'Bu video linki geçersiz.', 100: 'Video bulunamadı ya da gizli.', 101: 'Bu videonun sahibi başka sitede izlenmesine izin vermiyor. Başka bir video deneyin.' }[e.data === 150 ? 101 : e.data] || 'Video bu sayfada açılamadı. Başka bir video deneyin.';
+          fail = { 2: 'Bu video linki geçersiz.', 100: 'Video bulunamadı ya da gizli.', 101: 'Bu video YouTube dışında oynatılamıyor. Başka bir video deneyin.' }[e.data === 150 ? 101 : e.data] || 'Video bu sayfada açılamadı. Başka bir video deneyin.';
           info();
         }
       } });
