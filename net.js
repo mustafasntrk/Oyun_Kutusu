@@ -1,8 +1,8 @@
 /* İki telefon arasındaki bağlantı.
-   Sunucu yok: herkese açık üç MQTT aracısı üzerinden konuşuyoruz (biri düşerse diğerleri taşır).
+   Sunucu yok: herkese açık iki MQTT aracısı üzerinden konuşuyoruz (biri düşerse diğeri taşır).
    Mesajlar oda kodundan türetilen anahtarla şifrelenir. */
 'use strict';
-const BROKERS = window.__BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'];
+const BROKERS = window.__BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* Küçük MQTT 3.1.1 istemcisi (yalnızca QoS 0). */
@@ -75,7 +75,7 @@ class Mqtt {
   close() { this.closed = true; clearInterval(this.timer); clearTimeout(this.retry); const w = this.ws; this.ws = null; this.up = false; if (w) w.close(); }
 }
 
-/* Oda: aracıların hepsine birden yayınlar, tekrar ve eski mesajları eler. */
+/* Oda: iki aracıya birden yayınlar, tekrar ve eski mesajları eler. */
 class Room {
   static async join(code, role, onMsg, onState) {
     const r = new Room();
