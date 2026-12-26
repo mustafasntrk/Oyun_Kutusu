@@ -40,7 +40,7 @@ function act(type, arg) {
 }
 async function doAct(type, arg, who) {
   if (type === 'move') { if (IDLE.includes(S.phase) || !Games[S.game].move?.(S, who, arg)) return; return hostTick(true); }
-  if (type === 'game' && Object.hasOwn(Games, arg) && IDLE.includes(S.phase)) { S.game = arg; S.phase = 'setup'; S.end = 0; }
+  if (type === 'game' && Object.hasOwn(Games, arg) && IDLE.includes(S.phase)) { S.game = arg; S.phase = 'setup'; S.end = 0; if (Games[arg].direct) Games[arg].start(S); }
   else if (type === 'menu') { S.phase = 'menu'; S.end = 0; }
   else if (type === 'setup' && S.phase === 'final') S.phase = 'setup';
   else if (type === 'cfg' && S.phase === 'setup' && arg) {
@@ -151,11 +151,11 @@ function netBar() {
 
 /* ---------- Ekranlar ---------- */
 let shown = null, topShown = null, sure = 0;
-function paint(key, html) { if (shown === key) return false; const same = shown?.split('|')[0] === key.split('|')[0]; shown = key; app.innerHTML = html; if (!same) scrollTo(0, 0); return true; }
+function paint(key, html) { if (shown === key) return false; const same = shown?.split('|')[0] === key.split('|')[0]; if (shown?.startsWith('izle|')) Games.izle.leave(); shown = key; app.innerHTML = html; if (!same) scrollTo(0, 0); return true; }
 const on = (sel, fn) => app.querySelectorAll(sel).forEach(e => e.addEventListener('click', () => fn(e)));
 const scoreBox = v => { const o = other(role); return `<div class="score">
   <div class="me">${esc(v.names[role])}<b>${v.tot[role]}</b></div><div class="you">${esc(v.names[o])}<b>${v.tot[o]}</b></div></div>`; };
-const GROUPS = [['İkinize özel', ['tani', 'isim']], ['Dedektiflik', ['dedektif', 'tanik']], ['Bilgi yarışı', ['harita', 'bayrak', 'islem']],
+const GROUPS = [['İkinize özel', ['izle', 'tani', 'isim']], ['Dedektiflik', ['dedektif', 'tanik']], ['Bilgi yarışı', ['harita', 'bayrak', 'islem']],
   ['Tahta oyunları', ['mangala', 'dama', 'reversi', 'dortlu', 'xox', 'sos', 'nokta']], ['Tahmin ve hafıza', ['amiral', 'kelime', 'sayi', 'hafiza', 'tkm']]];
 const cards = () => {
   const rest = Object.keys(Games).filter(k => !GROUPS.some(g => g[1].includes(k)));
@@ -169,7 +169,7 @@ function topBar() {
   const key = !room || !v || full ? '' : JSON.stringify([v.phase === 'menu', v.game, Date.now() < sure]);
   if (key === topShown) return; topShown = key; el.hidden = !key; if (!key) return;
   const menu = v.phase === 'menu', asking = Date.now() < sure;
-  el.innerHTML = `<button>${asking ? 'Oyundan çıkılsın mı?' : menu ? 'Odadan çık' : '‹ Oyunlar'}</button><span>${menu ? 'Oyun Kutusu' : esc(Games[v.game].title)}</span>`;
+  el.innerHTML = `<button>${asking ? Games[v.game].direct ? 'Kapatılsın mı?' : 'Oyundan çıkılsın mı?' : menu ? 'Odadan çık' : '‹ Oyunlar'}</button><span>${menu ? 'Oyun Kutusu' : esc(Games[v.game].title)}</span>`;
   el.firstChild.onclick = () => {
     if (view.phase === 'menu') return leave();
     if (IDLE.includes(view.phase) || Date.now() < sure) { sure = 0; act('menu'); }
@@ -206,6 +206,7 @@ function home() {
     const c = [...crypto.getRandomValues(new Uint32Array(6))].map(x => abc[x % abc.length]).join('');
     S = { phase: 'setup', game: e.dataset.g, rid: 0, no: 0, end: 0, hist: [], g: null, cmd: {}, wins: { h: 0, g: 0 },
       cfg: Object.fromEntries(Object.entries(Games).map(([k, g]) => [k, structuredClone(g.cfg)])) };
+    if (Games[S.game].direct) Games[S.game].start(S);
     G = null; enter(c, 'h');
   });
   $('#jf').onsubmit = e => {

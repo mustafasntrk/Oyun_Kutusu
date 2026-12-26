@@ -9,6 +9,7 @@
 - **XOX**, **Dörtle**, **SOS**, **Kare Kapmaca**, **Hafıza**, **Amiral Battı**, **Harf Harf**: sırayla oynanır.
 - **Mangala**, **Dama** (Türk daması), **Reversi**, **Sayı Tut**: sırayla oynanır.
 - **Dedektif**: soru sorup kartları eleyerek hırsızı bulma. **Görgü Tanığı**: ipuçlarından hırsızı ilk yakalama.
+- **Birlikte İzle**: YouTube videosu iki telefonda eş zamanlı oynar (YouTube IFrame API), sıra listesi ve tepkiler var.
 - **Beni Tanı**: biri kendi cevabını seçer, diğeri tahmin eder.
 - **Taş Kağıt Makas**: aynı anda seçilir.
 
