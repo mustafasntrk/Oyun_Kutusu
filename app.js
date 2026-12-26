@@ -155,8 +155,13 @@ function paint(key, html) { if (shown === key) return false; const same = shown?
 const on = (sel, fn) => app.querySelectorAll(sel).forEach(e => e.addEventListener('click', () => fn(e)));
 const scoreBox = v => { const o = other(role); return `<div class="score">
   <div class="me">${esc(v.names[role])}<b>${v.tot[role]}</b></div><div class="you">${esc(v.names[o])}<b>${v.tot[o]}</b></div></div>`; };
-const cards = () => `<div class="games">${Object.entries(Games).map(([k, g]) =>
-  `<button class="game" data-g="${k}" style="--c:${g.color}"><span class="ico">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.desc)}</small></span></button>`).join('')}</div>`;
+const GROUPS = [['İkinize özel', ['tani', 'isim']], ['Dedektiflik', ['dedektif', 'tanik']], ['Bilgi yarışı', ['harita', 'bayrak', 'islem']],
+  ['Tahta oyunları', ['mangala', 'dama', 'reversi', 'dortlu', 'xox', 'sos', 'nokta']], ['Tahmin ve hafıza', ['amiral', 'kelime', 'sayi', 'hafiza', 'tkm']]];
+const cards = () => {
+  const rest = Object.keys(Games).filter(k => !GROUPS.some(g => g[1].includes(k)));
+  return [...GROUPS, ['Diğer', rest]].filter(g => g[1].length).map(([t, ks]) => `<h3>${t}</h3><div class="games">${ks.map(k => { const g = Games[k];
+    return `<button class="game" data-g="${k}" style="--c:${g.color}"><span class="ico">${g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.desc)}</small></span></button>`; }).join('')}</div>`).join('');
+};
 
 function topBar() {
   const el = $('#top'), v = view;
