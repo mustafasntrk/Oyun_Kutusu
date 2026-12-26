@@ -165,7 +165,7 @@
   Games.izle = {
     title: 'Birlikte İzle', desc: 'YouTube videosunu aynı anda izleyin', color: '#c4161c', direct: true,
     icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
-    cfg: {}, setup: [], rules: '', live: [], fresh: () => ({}), parse, table: () => '',
+    cfg: {}, setup: [], rules: '', live: [], fresh: () => ({}), parse, fmt, table: () => '',
     start(S) { S.rid++; S.phase = 'watch'; S.end = 0; S.W ||= { k: 0, v: 0, id: null, on: false, pos: 0, at: 0, q: [], n: 0, emo: null }; S.W.pos = cur(S.W); S.W.on = false; S.W.v++; },
     tick() {},
     move(S, who, m) {

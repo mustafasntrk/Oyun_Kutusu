@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyun Kutusu Oynatıcı</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 18px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #p, #p iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #s { position: fixed; inset: 0; z-index: 2; background: #14183a; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; gap: 12px; }
+  #s[hidden] { display: none; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.15; } p { margin: 0; max-width: 34em; }
+  button { font: 600 20px system-ui, sans-serif; padding: 14px 28px; border: 0; border-radius: 10px; background: #fff; color: #14183a; cursor: pointer; margin-top: 8px; }
+  button:focus-visible { outline: 3px solid #f0a91b; outline-offset: 3px; }
+  #e { color: #ffb9c4; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<div id="p"></div>
+<div id="s"><h1>Yayını başlat</h1>
+  <p>Düğmeye basınca Chrome bu sekmeyi paylaşmak için izin ister. <b>Sekme sesini de paylaş</b> açık olsun, sonra Paylaş'a bas.</p>
+  <button id="b">Yayını başlat</button><p id="e" role="alert"></p></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), app = () => { try { return window.opener && !window.opener.closed ? window.opener.Cast : null; } catch { return null; } };
+let P = null, up = false, want = null, bad = '';
+const report = end => { const c = app(); if (!c) return; let s = -1, t = 0, d = 0; if (up) { s = P.getPlayerState(); t = P.getCurrentTime() || 0; d = P.getDuration() || 0; } c.fromPlayer({ on: s === 1 || s === 3, t, d, id: want?.id || null, bad }, end); };
+window.ctl = {
+  load(id, t) { want = { id, t: t || 0 }; bad = ''; if (up) P.loadVideoById(id, t || 0); else make(); },
+  on(x) { if (up) x ? P.playVideo() : P.pauseVideo(); },
+  seek(t) { if (up) P.seekTo(t, true); setTimeout(report, 150); }
+};
+function make() {
+  if (P || !want || !window.YT?.Player || !started) return;
+  const el = document.createElement('div'); $('#p').replaceChildren(el);
+  P = new YT.Player(el, { width: '100%', height: '100%', videoId: want.id, playerVars: { autoplay: 1, start: Math.floor(want.t), rel: 0, playsinline: 1, origin: location.origin },
+    events: { onReady: () => { up = true; if (P.getVideoData?.().video_id !== want.id) P.loadVideoById(want.id, want.t); P.playVideo(); report(); }, onStateChange: e => report(e.data === 0),
+      onError: () => { bad = 'Bu video burada oynatılamıyor. Başka bir video deneyin.'; report(); } } });
+}
+let started = false;
+window.onYouTubeIframeAPIReady = make;
+document.head.append(Object.assign(document.createElement('script'), { src: 'https://www.youtube.com/iframe_api', onerror: () => { $('#e').textContent = 'YouTube açılamadı. İnternetini kontrol et.'; } }));
+$('#b').onclick = async () => {
+  const c = app(); if (!c) { $('#e').textContent = 'Oyun Kutusu sayfası kapanmış. Bu pencereyi kapatıp yeniden aç.'; return; }
+  let st;
+  try {
+    st = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 60 } },
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: true, selfBrowserSurface: 'include' });
+  } catch { $('#e').textContent = 'Paylaşım başlatılmadı. Tekrar bas ve Paylaş\'ı seç.'; return; }
+  if (!st.getAudioTracks().length) { st.getTracks().forEach(t => t.stop()); $('#e').textContent = 'Ses paylaşılmadı. Tekrar bas ve "Sekme sesini de paylaş"ı aç.'; return; }
+  if (!c.adopt(st)) { $('#e').textContent = 'Oda kapanmış. Oyun Kutusu\'ndan yeniden aç.'; return; }
+  started = true; $('#s').hidden = true; make();
+};
+setInterval(() => { if (started) report(); if (started && !app()) window.close(); }, 500);
+</script>
+</body>
+</html>

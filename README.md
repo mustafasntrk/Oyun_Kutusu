@@ -10,7 +10,7 @@
 - **Mangala**, **Dama** (Türk daması), **Reversi**, **Sayı Tut**: sırayla oynanır.
 - **Dedektif**: soru sorup kartları eleyerek hırsızı bulma. **Görgü Tanığı**: ipuçlarından hırsızı ilk yakalama.
 - **Birlikte İzle**: YouTube videosu iki telefonda eş zamanlı oynar (YouTube IFrame API), sıra listesi ve tepkiler var.
-- **Ekran Paylaş**: bilgisayardaki bir sekme görüntü ve sesiyle karşıya aktarılır (WebRTC).
+- **Ekran Paylaş**: YouTube oynatıcısı (`oynatici.html`) ya da bilgisayardaki bir sekme görüntü ve sesiyle karşıya aktarılır (WebRTC); YouTube'da kumanda ortaktır.
 - **Beni Tanı**: biri kendi cevabını seçer, diğeri tahmin eder.
 - **Taş Kağıt Makas**: aynı anda seçilir.
 
