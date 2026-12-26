@@ -13,5 +13,5 @@
 ## Teknik
 
 - `game.js` oyun kuralları ve ekranlar, `net.js` bağlantı, `voice.js` sesli konuşma.
-- Oyun mesajları herkese açık MQTT aracılarından (EMQX, HiveMQ) geçer ve oda kodundan türetilen anahtarla (AES-GCM) şifrelenir. Kodu bilen odaya girebilir.
+- Oyun mesajları herkese açık MQTT aracılarından (EMQX, HiveMQ, Eclipse) geçer ve oda kodundan türetilen anahtarla (AES-GCM) şifrelenir. Kodu bilen odaya girebilir.
 - Ses WebRTC ile cihazdan cihaza gider. TURN sunucusu olmadığından bazı mobil ağlarda ses bağlanmayabilir; oyun yine çalışır.
