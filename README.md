@@ -5,11 +5,13 @@
 ## Oyunlar
 
 - **isiM şehiR**: İkinize aynı harf gelir. Farklı cevap 10, aynı cevap 5, yalnızca biriniz bulduysa 20 puan.
-- **Hangi Ülke?**: Haritada boyanan ülkeyi üç şıktan ilk bilen 1 puan alır.
+- **Haritada Neresi?** (Türkiye illeri ya da dünya), **Bayrak Bil**, **Hızlı İşlem**: üç şıktan ilk bilen 1 puan alır.
+- **XOX**, **Dörtle**, **SOS**, **Kare Kapmaca**, **Hafıza**, **Amiral Battı**, **Harf Harf**: sırayla oynanır.
+- **Taş Kağıt Makas**: aynı anda seçilir.
 
 ## Yeni oyun ekleme
 
-1. `games/` içinde yeni bir dosya aç ve `Games.anahtar = { ... }` tanımla. Örnek: `games/harita.js`.
+1. `games/` içinde yeni bir dosya aç ve `Games.anahtar = { ... }` tanımla. Şıklı yarışlar için `quiz(...)`, sıra oyunları için `turnGame(...)` iskeletini kullan (`games/ortak.js`). Örnekler: `games/harita.js`, `games/tahta.js`.
 2. `index.html` içine dosyanın `<script>` satırını ekle. Oyun menüde kendiliğinden görünür.
 
 Tanım alanları: `title`, `desc`, `color`, `icon`, `cfg` (varsayılan ayarlar), `setup` (ayar seçenekleri), `rules`,
@@ -22,3 +24,4 @@ Tanım alanları: `title`, `desc`, `color`, `icon`, `cfg` (varsayılan ayarlar),
 - Mesajlar herkese açık MQTT aracılarından (EMQX, HiveMQ) geçer ve oda kodundan türetilen anahtarla (AES-GCM) şifrelenir. Kodu bilen odaya girebilir.
 - Ses WebRTC ile cihazdan cihaza gider. TURN sunucusu olmadığından bazı mobil ağlarda bağlanmayabilir.
 - Harita verisi: Natural Earth (kamu malı), `world-atlas` paketinden sadeleştirildi.
+- Türkiye haritası: `turkey-map-react` (MIT, Erdi Gökçe). Bayraklar: `flag-icons` (MIT, Panayiotis Lipiridis).

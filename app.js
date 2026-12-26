@@ -34,11 +34,12 @@ function publicState() {
 
 /* ---------- İki tarafın da verebildiği komutlar ---------- */
 function act(type, arg) {
-  if (role === 'h') return doAct(type, arg);
-  me.cmds = [...me.cmds, { n: Math.max(Date.now(), (me.cmds.at(-1)?.n || 0) + 1), type, arg }].slice(-6);
+  if (role === 'h') return doAct(type, arg, 'h');
+  me.cmds = [...me.cmds, { n: Math.max(Date.now(), (me.cmds.at(-1)?.n || 0) + 1), type, arg }].slice(-8);
   persist(); push();
 }
-async function doAct(type, arg) {
+async function doAct(type, arg, who) {
+  if (type === 'move') { if (IDLE.includes(S.phase) || !Games[S.game].move?.(S, who, arg)) return; return hostTick(true); }
   if (type === 'game' && Object.hasOwn(Games, arg) && IDLE.includes(S.phase)) { S.game = arg; S.phase = 'setup'; S.end = 0; }
   else if (type === 'menu') { S.phase = 'menu'; S.end = 0; }
   else if (type === 'setup' && S.phase === 'final') S.phase = 'setup';
@@ -106,7 +107,7 @@ function onMsg(msg) {
       draft: list(m.draft, () => true).map(x => String(x).slice(0, 40)), dis: list(m.dis, Number.isInteger),
       pick: m.pick && Number.isInteger(m.pick.i) ? { i: m.pick.i, ms: Math.max(0, +m.pick.ms || 0) } : null };
     peerAt = Date.now();
-    for (const c of list(m.cmds, c => c && c.n > (S.cmd[msg.pid] || 0))) { S.cmd[msg.pid] = c.n; doAct(c.type, c.arg); }
+    for (const c of list(m.cmds, c => c && c.n > (S.cmd[msg.pid] || 0))) { S.cmd[msg.pid] = c.n; doAct(c.type, c.arg, 'g'); }
     const sig = JSON.stringify(G), diff = sig !== S.gsig; S.gsig = sig;
     hostTick(fresh || diff);
     Voice.got(msg.vo);
@@ -278,7 +279,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 /* Oyun dosyaları yüklendikten sonra: sayfa yenilendiyse kaldığı yerden */
 addEventListener('DOMContentLoaded', () => {
   const old = load('kutu');
-  if (old && location.hash.slice(1).toUpperCase() === old.code) { me = old.me; S = old.S; enter(old.code, old.role); }
+  if (old && location.hash.slice(1).toUpperCase() === old.code) {
+    me = old.me; S = old.S;
+    if (S) for (const k in Games) S.cfg[k] ||= structuredClone(Games[k].cfg);
+    enter(old.code, old.role);
+  }
   else home();
 });
 addEventListener('hashchange', () => { if (location.hash.slice(1).toUpperCase() !== code) location.reload(); });
