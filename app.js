@@ -18,6 +18,20 @@ let me = { name: '', cmds: [], rid: 0 };
 let S = null; // yalnızca kuran tarafta
 try { me.name = localStorage.getItem('isim') || ''; } catch {}
 
+/* Saat eşitleme: misafir, hakemin saatine göre farkını en kısa gidiş-dönüşlü ölçümden bulur */
+let clockOff = 0, pings = [], pingAt = 0;
+const hostNow = () => Date.now() + (role === 'g' ? clockOff : 0);
+function ping() {
+  if (role !== 'g' || !room?.up || !view || view.gp !== pid || Date.now() - pingAt < (pings.length < 10 ? 500 : 4000)) return;
+  pingAt = Date.now(); room.send({ pid, ping: pingAt });
+}
+function pong(m) {
+  const t = Date.now(), rtt = t - m.pong - (m.hs - m.hr);
+  if (!(rtt >= 0 && rtt < 5000)) return;
+  pings = [...pings, { rtt, off: (m.hr - m.pong + m.hs - t) / 2 }].slice(-15);
+  const best = [...pings].sort((a, b) => a.rtt - b.rtt).slice(0, 3);
+  clockOff = sum(best.map(x => x.off)) / best.length;
+}
 const persist = () => { if (code) save('kutu', { code, role, me, S }); };
 const IDLE = ['menu', 'setup', 'final'];
 const blank = { draft: [], dis: [], ready: 0, pick: null };
@@ -27,7 +41,7 @@ const theirs = () => ({ ...blank, ...(G && G.rid === S.rid ? G : {}) });
 function publicState() {
   const base = {
     phase: S.phase, game: S.game, rid: S.rid, no: S.no, cfg: S.game ? S.cfg[S.game] : null, wins: S.wins,
-    left: S.end ? Math.max(0, S.end - Date.now()) : 0, names: { h: me.name, g: S.g?.name || '' }, gp: S.g?.pid || null
+    left: S.end ? Math.max(0, S.end - Date.now()) : 0, names: { h: me.name, g: S.g?.name || '' }, gp: S.g?.pid || null, now: Date.now()
   };
   return S.game && !['menu', 'setup'].includes(S.phase) ? { ...base, ...Games[S.game].pub(S, mine(), theirs()) } : base;
 }
@@ -98,6 +112,8 @@ function push() { // art arda değişiklikleri tek mesajda topla
 }
 const list = (a, f) => Array.isArray(a) ? a.slice(0, 20).filter(f) : [];
 function onMsg(msg) {
+  if (role === 'h' && msg.ping) { const hr = Date.now(); if (S.g?.pid === msg.pid) room.send({ pid, pong: msg.ping, hr, hs: Date.now() }); return; }
+  if (role === 'g' && msg.pong) return pong(msg);
   if (role === 'h') {
     const m = msg.m; if (!m) return;
     if (S.g && S.g.pid !== msg.pid && Date.now() - peerAt < 12000) return push(); // oda dolu
@@ -111,11 +127,11 @@ function onMsg(msg) {
     const sig = JSON.stringify(G), diff = sig !== S.gsig; S.gsig = sig;
     hostTick(fresh || diff);
     Voice.got(msg.vo);
-  } else if (msg.v) { peerAt = Date.now(); setView(msg.v); if (msg.v.gp === pid) Voice.got(msg.vo); }
+  } else if (msg.v) { peerAt = Date.now(); if (!pings.length && msg.v.now) clockOff = msg.v.now - Date.now(); setView(msg.v); if (msg.v.gp === pid) Voice.got(msg.vo); }
 }
 
 async function enter(c, r) {
-  code = c; role = r; joinedAt = Date.now(); peerAt = 0;
+  code = c; role = r; pings = []; clockOff = 0; joinedAt = Date.now(); peerAt = 0;
   history.replaceState(null, '', '#' + c); persist();
   app.innerHTML = '<h2>Odaya bağlanılıyor…</h2>'; shown = null;
   room = await Room.join(c, r, onMsg, () => { push(); netBar(); });
