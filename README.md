@@ -7,7 +7,7 @@
 1. Adını yaz, **Oda kur**'a bas, linki gönder.
 2. Karşı taraf linki açıp katılınca oyunu başlat.
 3. İkinize aynı anda aynı harf gelir. Biri "Bitirdim" deyince diğerine 10 saniye kalır.
-4. Puanlar: farklı cevap 10, aynı cevap 5, yalnızca sen bulduysan 20. Uydurma cevaba dokunup itiraz edebilirsin.
+4. Puanlar: farklı cevap 10, aynı cevap 5, yalnızca sen bulduysan 20. Tek harf puan almaz. Uydurma cevaba dokunup itiraz edebilirsin.
 5. Konuşmak için ikiniz de alttaki **Sesli konuş**'a basın.
 
 ## Teknik

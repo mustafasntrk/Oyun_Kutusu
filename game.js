@@ -16,12 +16,15 @@ const pid = load('pid') || Math.random().toString(36).slice(2, 12); save('pid', 
 const up = s => s.trim().toLocaleUpperCase('tr');
 const dotless = c => c === 'I' ? 'İ' : c;
 const startsOk = (w, L) => !!w && !!w.trim() && dotless([...up(w)][0]) === dotless(L);
+/* Tek harf ya da aynı harfin tekrarı ("A", "aaa") kelime sayılmaz */
+const isWord = w => new Set([...norm(w || '')]).size > 1;
+const valid = (w, L) => startsOk(w, L) && isWord(w);
 const norm = w => up(w).replace(/[Iİ]/g, 'I').normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');
 function score(cats, L, ans, dis) {
   const out = { h: [], g: [] };
   cats.forEach((_, i) => {
     const h = ans.h?.[i] || '', g = ans.g?.[i] || '';
-    const okH = startsOk(h, L) && !dis.g.includes(i), okG = startsOk(g, L) && !dis.h.includes(i);
+    const okH = valid(h, L) && !dis.g.includes(i), okG = valid(g, L) && !dis.h.includes(i);
     const both = okH && okG ? (norm(h) === norm(g) ? 5 : 10) : 20;
     out.h.push(okH ? both : 0); out.g.push(okG ? both : 0);
   });
@@ -255,11 +258,15 @@ function play(v, o) {
     </form><button class="main" id="done">Bitirdim</button>`)) {
     const ins = [...app.querySelectorAll('input')];
     const check = () => ins.forEach(x => {
-      const bad = !!x.value.trim() && !startsOk(x.value, v.letter);
+      const t = x.value.trim(), first = !!t && !startsOk(t, v.letter);
+      // yazmaya yeni başlamışken uyarma, kutudan çıkınca uyar
+      const short = !!t && !first && !isWord(t) && document.activeElement !== x, bad = first || short;
+      x.nextElementSibling.textContent = first ? `${v.letter} ile başlamalı` : 'Tek harf olmaz, bir kelime yaz';
       x.parentNode.classList.toggle('bad', bad); x.nextElementSibling.hidden = !bad;
     });
     ins.forEach((x, i) => {
       x.oninput = () => { if (me.done || me.sub) return; me.draft[i] = x.value; persist(); check(); btn(); };
+      x.onblur = x.onfocus = check;
       x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ins[i + 1] ? ins[i + 1].focus() : x.blur(); } };
     });
     app.querySelector('form').onsubmit = e => e.preventDefault();
@@ -276,9 +283,9 @@ function play(v, o) {
 }
 function btn() {
   const b = $('#done'); if (!b) return;
-  const all = me.draft.length && me.draft.every(x => x.trim());
+  const all = me.draft.length && me.draft.every(x => valid(x, view.letter));
   b.disabled = me.done || me.sub || !all;
-  b.textContent = me.done ? 'Bitirdin' : all ? 'Bitirdim' : 'Bitirmek için hepsini doldur';
+  b.textContent = me.done ? 'Bitirdin' : all ? 'Bitirdim' : 'Bitirmek için hepsine kelime yaz';
 }
 function clock() {
   if (!room || !view) return;
@@ -293,9 +300,9 @@ function review(v, o) {
   const mine = v.rid === me.rid ? me.dis : [], rdy = me.ready === v.rid;
   const cell = (r, i) => {
     const w = v.ans[r]?.[i]?.trim(), bad = v.dis[other(r)].includes(i) || (r === o && mine.includes(i));
-    const pt = v.pts[r][i], note = !w ? 'boş' : bad ? 'itiraz edildi, 0' : !startsOk(w, v.letter) ? 'harf yanlış, 0' : pt + ' puan';
+    const pt = v.pts[r][i], note = !w ? 'boş' : bad ? 'itiraz edildi, 0' : !startsOk(w, v.letter) ? 'harf yanlış, 0' : !isWord(w) ? 'kelime değil, 0' : pt + ' puan';
     const body = `<span class="w ${r === role ? 'me' : 'you'} ${bad ? 'struck' : ''}">${esc(w || '–')}</span><span class="p">${note}</span>`;
-    return r === o && w && startsOk(w, v.letter) && !rdy ? `<button data-i="${i}" aria-pressed="${bad}">${body}</button>` : body;
+    return r === o && w && valid(w, v.letter) && !rdy ? `<button data-i="${i}" aria-pressed="${bad}">${body}</button>` : body;
   };
   if (!paint('rev' + JSON.stringify([v.rid, v.ans, v.dis, v.pts, v.ready, mine, rdy]), `
     <h2>${v.no}. tur: ${v.letter} harfi</h2>${scoreBox(v)}
